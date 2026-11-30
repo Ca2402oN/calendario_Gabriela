@@ -16,7 +16,7 @@ st.set_page_config(
 )
 
 ANIO = 2026
-MODO_VISTA_PREVIA = True
+MODO_VISTA_PREVIA = False
 ZONA_HORARIA = ZoneInfo("America/Lima")
 
 
