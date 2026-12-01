@@ -14,6 +14,12 @@ st.set_page_config(
     page_icon="🎄",
     layout="wide"
 )
+# Control de las pantallas del calendario
+if "pantalla" not in st.session_state:
+    st.session_state.pantalla = "calendario"
+
+if "dia_abierto" not in st.session_state:
+    st.session_state.dia_abierto = None
 
 ANIO = 2026
 MODO_VISTA_PREVIA = False
@@ -122,6 +128,8 @@ dias = [
      "Esta sorpresa no tiene fecha de caducidad: vale por una cita especial a distancia, organizada por mí, y por todos los abrazos que algún día te voy a dar. Feliz Navidad, Gabsy. 🎄❤️")
 ]
 
+# Días que contienen vales
+DIAS_CON_VALE = {2, 5, 8, 11, 14, 17, 20, 23}
 
 # ==========================================
 # FECHA ACTUAL DE PERÚ
@@ -709,13 +717,15 @@ else:
 # ESTADO DE LA PUERTA ABIERTA
 # ==========================================
 
+if "pantalla" not in st.session_state:
+    st.session_state.pantalla = "calendario"
+
 if "dia_abierto" not in st.session_state:
     st.session_state.dia_abierto = None
 
 if st.session_state.get("fecha_seleccionada") != hoy:
     st.session_state.dia_abierto = None
     st.session_state.fecha_seleccionada = hoy
-
 
 # ==========================================
 # ESCENARIO: DECORACIÓN + CALENDARIO
@@ -861,8 +871,45 @@ CASITA_Y_LETREROS = """
 </svg>
 </div>
 """
+# PANTALLA 2: mostrar solamente la sorpresa
+if st.session_state.pantalla == "mensaje":
 
-izquierda, centro, derecha = st.columns([1.15, 4.3, 1.15], gap="small")
+    numero = st.session_state.dia_abierto
+
+    if numero is not None and hoy == date(ANIO, 12, numero):
+
+        titulo, mensaje, sorpresa = dias[numero - 1]
+
+        es_vale = numero in DIAS_CON_VALE
+        encabezado = "🎟️ ¡Tu vale está listo!" if es_vale else "💌 Una sorpresita para ti"
+        subtitulo = "Cómo canjearlo" if es_vale else "✨ Tu sorpresa ✨"
+        icono = "🎟️" if es_vale else "💌"
+
+        st.markdown(f"""
+        <div class="sorpresa">
+            <div class="sobre">{icono}</div>
+            <h2>{encabezado}</h2>
+            <h2>Día {numero}: {html.escape(titulo)}</h2>
+            <p>{html.escape(mensaje)}</p>
+            <hr style="border:0; border-top:1px solid #e8c5ce; margin:22px 0;">
+            <h3>{subtitulo}</h3>
+            <p>{html.escape(sorpresa)}</p>
+            <p>Con muchísimo cariño, para mi Gabsy. ❤️</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        if st.button("💗 Volver al calendario"):
+            st.session_state.pantalla = "calendario"
+            st.session_state.dia_abierto = None
+            st.rerun()
+
+    else:
+        st.session_state.pantalla = "calendario"
+        st.session_state.dia_abierto = None
+        st.rerun()
+
+    st.stop()
+
 
 with izquierda:
     st.markdown(ARBOL_Y_MUNECO, unsafe_allow_html=True)
@@ -901,7 +948,9 @@ with centro:
                         type=tipo,
                         use_container_width=True
                     ):
-                        st.session_state.dia_abierto = numero
+                         st.session_state.dia_abierto = numero
+                         st.session_state.pantalla = "mensaje"
+                         st.rerun()
 
 with derecha:
     st.markdown(CASITA_Y_LETREROS, unsafe_allow_html=True)
@@ -924,68 +973,6 @@ else:
         f"Hoy es {hoy.day} de diciembre. "
         "La puerta de hoy es la única que puedes abrir. ❤️"
     )
-
-
-# ==========================================
-# CONTENIDO DE LA PUERTA ABIERTA
-# ==========================================
-
-numero = st.session_state.get("dia_abierto")
-
-DIAS_CON_VALE = {2, 5, 8, 11, 14, 17, 20, 23}
-# ==========================================
-# VISTA PREVIA DE LAS 24 SORPRESAS
-# ==========================================
-
-if MODO_VISTA_PREVIA:
-    dia_elegido = st.selectbox(
-        "🎁 Elige qué sorpresa quieres revisar:",
-        options=range(1, 25),
-        format_func=lambda n: f"Día {n}: {dias[n-1][0]}"
-    )
-    numero = dia_elegido
-else:
-    numero = st.session_state.get("dia_abierto")
-
-
-# Mostrar la sorpresa elegida o la puerta abierta
-if numero is not None and (
-    MODO_VISTA_PREVIA or hoy == date(ANIO, 12, numero)
-):
-    titulo, mensaje, sorpresa = dias[numero - 1]
-
-    st.markdown(f"""
-    <div class="sorpresa">
-        <div class="sobre">💌</div>
-        <h2>Una sorpresita para ti</h2>
-        <h2>Día {numero}: {html.escape(titulo)}</h2>
-        <p>{html.escape(mensaje)}</p>
-        <hr style="border:0; border-top:1px solid #e8c5ce; margin:22px 0;">
-        <h3>✨ Tu sorpresa ✨</h3>
-        <p>{html.escape(sorpresa)}</p>
-        <p>Con muchísimo cariño, para mi Gabsy. ❤️</p>
-    </div>
-    """, unsafe_allow_html=True)
-
-if numero is not None and hoy == date(ANIO, 12, numero):
-    titulo, mensaje, sorpresa = dias[numero - 1]
-    es_vale = numero in DIAS_CON_VALE
-    encabezado = "🎟️ ¡Tu vale está listo!" if es_vale else "💌 Una sorpresita para ti"
-    subtitulo = "Cómo canjearlo" if es_vale else "✨ Tu sorpresa ✨"
-    icono = "🎟️" if es_vale else "💌"
-
-    st.markdown(f"""
-    <div class="sorpresa">
-        <div class="sobre">{icono}</div>
-        <h2>{encabezado}</h2>
-        <h2>Día {numero}: {html.escape(titulo)}</h2>
-        <p>{html.escape(mensaje)}</p>
-        <hr style="border:0; border-top:1px solid #e8c5ce; margin:22px 0;">
-        <h3>{subtitulo}</h3>
-        <p>{html.escape(sorpresa)}</p>
-        <p>Con muchísimo cariño, para mi Gabsy. ❤️</p>
-    </div>
-    """, unsafe_allow_html=True)
 
 
 # ==========================================
