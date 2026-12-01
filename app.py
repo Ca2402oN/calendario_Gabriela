@@ -494,6 +494,173 @@ div.stButton > button[kind="primary"] {
         font-size: 12px;
     }
 }
+
+
+/* ==========================================
+   AJUSTES RESPONSIVOS: TABLET Y CELULAR
+   Se agregan sin alterar el diseño de escritorio.
+   ========================================== */
+
+/* Evita desbordamientos y mejora el espacio general */
+html, body, .stApp, [data-testid="stAppViewContainer"] {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.block-container {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Tablet: reduce márgenes y mantiene las cuatro puertas */
+@media (min-width: 601px) and (max-width: 1100px) {
+    .block-container {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+        max-width: 100% !important;
+    }
+
+    .st-key-panel_calendario {
+        padding: 11px 9px 14px !important;
+    }
+
+    div.stButton > button {
+        min-height: 82px;
+        font-size: clamp(14px, 1.8vw, 18px) !important;
+        padding: 7px 4px !important;
+    }
+
+    .escena-lateral {
+        padding: 3px;
+    }
+
+    .letrero-lateral {
+        font-size: 13px;
+        padding: 8px 4px;
+    }
+
+    .sorpresa {
+        padding: 20px 16px;
+    }
+}
+
+/* Celular: oculta solo los adornos laterales y da todo el ancho
+   al calendario; las puertas pasan a dos columnas para ser legibles. */
+@media (max-width: 600px) {
+    .block-container {
+        padding: 0.65rem 10px 1.5rem !important;
+        max-width: 100% !important;
+    }
+
+    .cartel-gabsy {
+        margin: 3px auto 13px !important;
+        padding: 16px 10px 13px !important;
+        border-width: 4px !important;
+    }
+
+    .cartel-gabsy h1 {
+        font-size: clamp(25px, 7vw, 34px) !important;
+        line-height: 1.12 !important;
+    }
+
+    .cartel-gabsy p {
+        font-size: 13px !important;
+        line-height: 1.45 !important;
+    }
+
+    /* En el teléfono se conservan los dibujos en el código,
+       pero se ocultan para dar espacio al calendario. */
+    div[data-testid="stHorizontalBlock"]:has(.escena-lateral) > div:first-child,
+    div[data-testid="stHorizontalBlock"]:has(.escena-lateral) > div:last-child {
+        display: none !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has(.escena-lateral) > div:nth-child(2) {
+        width: 100% !important;
+        min-width: 100% !important;
+        flex: 1 1 100% !important;
+    }
+
+    .st-key-panel_calendario {
+        padding: 10px 8px 12px !important;
+        border-width: 4px !important;
+        border-radius: 17px !important;
+    }
+
+    .subtitulo-calendario {
+        font-size: 14px !important;
+        line-height: 1.35 !important;
+    }
+
+    /* Cada fila de cuatro columnas se reorganiza en dos columnas */
+    div[data-testid="stHorizontalBlock"]:has([class*="st-key-puerta_"]) {
+        flex-wrap: wrap !important;
+        gap: 8px 6px !important;
+    }
+
+    div[data-testid="stHorizontalBlock"]:has([class*="st-key-puerta_"]) > div {
+        flex: 1 1 calc(50% - 6px) !important;
+        width: calc(50% - 6px) !important;
+        min-width: calc(50% - 6px) !important;
+    }
+
+    div.stButton > button {
+        min-height: 76px !important;
+        font-size: 16px !important;
+        line-height: 1.15 !important;
+        padding: 7px 16px 7px 4px !important;
+        border-width: 2px !important;
+    }
+
+    div.stButton > button::after {
+        right: 5px !important;
+        font-size: 11px !important;
+    }
+
+    .sorpresa {
+        margin-top: 17px !important;
+        padding: 18px 13px !important;
+        border-radius: 18px !important;
+    }
+
+    .sorpresa .sobre {
+        font-size: 34px !important;
+    }
+
+    .sorpresa h2 {
+        font-size: 21px !important;
+        line-height: 1.25 !important;
+        overflow-wrap: anywhere;
+    }
+
+    .sorpresa h3 {
+        font-size: 18px !important;
+    }
+
+    .sorpresa p {
+        font-size: 15px !important;
+        line-height: 1.65 !important;
+        overflow-wrap: anywhere;
+    }
+
+    [data-testid="stVideo"] {
+        width: 100% !important;
+    }
+
+    .pie {
+        font-size: 13px !important;
+        padding-top: 16px !important;
+    }
+}
+
+/* Reduce animaciones si el dispositivo lo solicita */
+@media (prefers-reduced-motion: reduce) {
+    .stApp::before, .stApp::after,
+    div.stButton > button[kind="primary"] {
+        animation: none !important;
+    }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
